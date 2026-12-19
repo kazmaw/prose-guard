@@ -159,6 +159,16 @@ rm ~/.claude/.prose-guard-off      # 再開する
 
 止めている間は、指示の注入も検査もしません。
 
+チャット回答の差し戻しだけを止めるときは、別のファイルを置きます。
+
+```sh
+touch ~/.claude/.prose-guard-stop-off   # 止める
+rm ~/.claude/.prose-guard-stop-off      # 再開する
+```
+
+- 文章ルールの注入と、ファイルや投稿の検査はそのまま続けます。
+- 差し戻しがないと違反がどれだけ増えるかは、`evals/stop_rate.py` で前後を比べます。
+
 ## 更新
 
 ```sh
@@ -183,6 +193,7 @@ python3 -m unittest discover -s tests
 python3 evals/rewrite_eval.py --candidate "新しい直し方の注意"
 python3 evals/vocab_count.py
 python3 evals/false_positive.py
+python3 evals/stop_rate.py
 ```
 
 - **`rewrite_eval.py`**
@@ -197,6 +208,10 @@ python3 evals/false_positive.py
 - **`false_positive.py`**
   - 直近の Stop の差し戻しを抜き出し、元のままで読めた箇所（誤検知）の割合を見積もります。
   - 判定は Claude が行います。利用者の手判定とは、20件中17件で一致しました。
+
+- **`stop_rate.py`**
+  - チャット回答のうち、差し戻す条件に当たる回答の割合を週ごとに出します。
+  - 書き直した回答は数えないので、差し戻しを止めた期間とそのまま比べられます。
 
 ## バージョン
 

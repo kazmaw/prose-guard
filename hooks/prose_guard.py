@@ -52,6 +52,8 @@ PR_BODY_GLOBS = ("*pr-body*.md", "*pr_body*.md")
 EDIT_TOOLS = {"Write", "Edit", "MultiEdit"}
 
 DISABLE_FLAG = os.path.expanduser("~/.claude/.prose-guard-off")
+# チャット回答の差し戻しだけを止める。差し戻しなしで違反がどれだけ出るかを測るときに使う
+STOP_OFF_FLAG = os.path.expanduser("~/.claude/.prose-guard-stop-off")
 
 CONFIG_PATH = os.environ.get("PROSE_GUARD_CONFIG") or os.path.expanduser(
     "~/.claude/prose-guard.json")
@@ -605,6 +607,8 @@ def handle_post_tool_use(payload, cfg):
 def handle_stop(payload):
     if payload.get("stop_hook_active"):
         return 0  # 書き直しは 1 ターン 1 回だけ
+    if os.path.exists(STOP_OFF_FLAG):
+        return 0
     # transcript は読まない。Stop の時点では今回の回答がまだ書かれておらず、
     # 末尾を読むと 1 つ前の回答を検査してしまう。
     text = payload.get("last_assistant_message") or ""

@@ -181,6 +181,13 @@ class TestStop(HookCase):
         r = self.stop(BAD * 2, active=True)
         self.assertEqual((r.returncode, r.stdout), (0, ""))
 
+    def test_stop_off_flag_passes_answer_but_keeps_other_checks(self):
+        (self.home / ".claude").mkdir(parents=True, exist_ok=True)
+        (self.home / ".claude" / ".prose-guard-stop-off").touch()
+        r = self.stop(BAD * 2)
+        self.assertEqual((r.returncode, r.stdout), (0, ""))
+        self.assertEqual(self.write_tool(self.tmp / "pr-body-1.md", BAD).returncode, 2)
+
 
 class TestDisableFlag(HookCase):
     def test_flag_disables_all_checks(self):
